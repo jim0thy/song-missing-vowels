@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB" data-v="eefb16b8c4">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Missing Song Vowels: a daily song quiz</title>
+  <meta name="description" content="Ten songs with the vowels taken out. Name them as fast as you can. New songs every day." />
+  <meta name="theme-color" content="#14202a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2314202a'/><rect x='8' y='20' width='48' height='24' rx='3' fill='%230b1110'/><text x='32' y='39' font-family='Courier New,monospace' font-weight='700' font-size='20' text-anchor='middle' fill='%23ffb347'>MV</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Schibsted+Grotesk:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="style.css?v=eefb16b8c4" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <span class="logo">MSSNG SNG VWLS</span>
+      <span class="top-right">
+        <a id="games-link" class="games-link" href="./" title="Choose another game" hidden><span id="game-label"></span> <span aria-hidden="true">▾</span></a>
+        <span id="puzzle-label" class="puzzle-label"></span>
+      </span>
+    </header>
+
+    <main>
+      <!-- Intro -->
+      <section id="screen-intro" class="screen-view intro" hidden>
+        <h1 class="wordmark" aria-label="Missing Song Vowels"><span aria-hidden="true"><span class="word">M<span class="v">I</span>SS<span class="v">I</span>NG</span><span class="word">S<span class="v">O</span>NG</span><span class="word">V<span class="v">O</span>W<span class="v">E</span>LS</span></span></h1>
+
+        <h2 class="intro-title">Ten songs with the vowels taken out.</h2>
+        <p class="intro-text">Type each song title to move on, or skip it. Spaces count; capitals and punctuation don't. Stuck? Ask for the artist, but it shows on your score. You're timed, and there are new songs every day at midnight.</p>
+
+        <h2 class="choose-title">Choose a game</h2>
+        <p class="choose-note">Each one is a different set of 10 songs. Play as many as you like.</p>
+        <div id="games-all" class="games games-all"></div>
+        <h3 class="games-heading">Genres</h3>
+        <div id="games-genre" class="games"></div>
+        <h3 class="games-heading">Decades</h3>
+        <div id="games-decade" class="games games-decade"></div>
+      </section>
+
+      <!-- Play -->
+      <section id="screen-play" class="screen-view play" hidden>
+        <div class="play-status">
+          <ol id="pips" class="pips" aria-hidden="true"></ol>
+          <span class="total" title="Total time"><span id="total-timer">00:00.0</span></span>
+        </div>
+
+        <div id="play-screen" class="screen">
+          <p id="masked-title" class="clue" aria-live="polite"></p>
+        </div>
+        <p class="caption"><span id="progress"></span><span>This song <span id="song-timer">00:00.0</span></span></p>
+
+        <div class="hint-row">
+          <button type="button" id="hint-btn" class="hint-btn">Show the artist</button>
+          <p id="artist-hint" class="artist-hint" aria-live="polite" hidden></p>
+        </div>
+
+        <form id="guess-form" class="guess" autocomplete="off">
+          <label class="visually-hidden" for="guess-input">Song title</label>
+          <input id="guess-input" type="text" placeholder="Type the song title"
+                 autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          <div class="guess-actions">
+            <button type="submit" class="btn primary">Guess</button>
+            <button type="button" id="skip-btn" class="btn quiet">Skip</button>
+          </div>
+        </form>
+        <p id="feedback" class="feedback" aria-live="assertive"></p>
+      </section>
+
+      <!-- Results -->
+      <section id="screen-results" class="screen-view results" hidden>
+        <div class="screen result-screen">
+          <p class="score"><span id="score"></span>/10</p>
+          <div id="result-grid" class="squares" aria-hidden="true"></div>
+        </div>
+
+        <dl class="stats">
+          <div><dt>Total time</dt><dd id="total-time"></dd></div>
+          <div><dt>Average solve</dt><dd id="avg-time"></dd></div>
+          <div><dt>Fastest</dt><dd id="best-time"></dd></div>
+        </dl>
+        <button id="share-btn" class="btn primary">Share result</button>
+        <p id="share-msg" class="share-msg" aria-live="polite"></p>
+
+        <button id="more-games-btn" class="btn quiet more-games">Play another game</button>
+
+        <h2 id="results-title" class="list-title">Today's songs</h2>
+        <p class="list-note">UK certifications count sales and streams. Tap a song to see it on Last.fm.</p>
+        <ol id="result-list" class="result-list"></ol>
+
+        <p class="next">Next songs in <span id="countdown"></span></p>
+        <p class="credit">
+          <a class="scrobbler" href="https://www.last.fm/" target="_blank" rel="noopener">Powered by AudioScrobbler</a><br />
+          UK certifications from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>.
+          Release details from <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a> and covers from the
+          <a href="https://coverartarchive.org/" target="_blank" rel="noopener">Cover Art Archive</a>; covers are the property of their owners.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js?v=eefb16b8c4"></script>
+</body>
+</html>

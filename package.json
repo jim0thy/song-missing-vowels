@@ -1,0 +1,13 @@
+{
+  "name": "song-missing-vowels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Daily game: guess 10 well-known UK hit songs with the vowels removed.",
+  "scripts": {
+    "start": "npx --yes serve -l 3000 .",
+    "test": "node --test test/*.test.mjs",
+    "fetch-songs": "node scripts/fetch-songs.mjs",
+    "stamp": "node scripts/stamp.mjs"
+  }
+}

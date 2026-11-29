@@ -1,0 +1,58 @@
+# Once a week, add songs that have newly qualified (a new UK Gold or Platinum
+# certification on Wikipedia, or a fresh hit that has stayed in the Last.fm UK chart) to
+# src/songs.js, refresh certifications, then republish the site. New songs become
+# available two days later; existing puzzles never change.
+#
+# Optional repository secret: LASTFM_KEY, a Last.fm API key
+# (Settings > Secrets and variables > Actions > New repository secret). Without it, songs
+# come from Wikipedia certifications only.
+# Optional repository variable: FETCH_CONTACT, contact details (a URL or email address)
+# sent in the User-Agent, as Wikipedia and MusicBrainz ask (Settings > Secrets and
+# variables > Actions > Variables).
+name: Add new songs
+
+on:
+  schedule:
+    - cron: "37 3 * * 1" # Mondays, 03:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: add-new-songs
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch new songs
+        run: node scripts/fetch-songs.mjs
+        env:
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+          FETCH_CONTACT: ${{ vars.FETCH_CONTACT }}
+      - name: Stamp a new release version
+        run: node scripts/stamp.mjs
+      - name: Test
+        run: npm test
+      - name: Commit and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet src/songs.js; then
+            git checkout -- .
+            echo "No new songs or certification changes this week."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add new songs and update certifications"
+          git push
+          # Pushes made by this workflow don't trigger a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages isn't set up yet."
