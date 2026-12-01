@@ -37,7 +37,7 @@ npm test
 - **Certified hits:** songs whose Wikipedia article records a UK (BPI) **Gold or Platinum** single certification, plus every song in Wikipedia's two *List of Platinum singles in the United Kingdom* pages. Since 2014 UK certifications count streams as well as sales, so a certification is a measure of how much a song has been bought and played across every service, old songs included.
 - **Fresh hits** (with a Last.fm key): songs that have been in Last.fm's UK weekly top 200 for 3 weeks or more, before they're certified.
 
-Only songs released in **1970 or later** are used, with two exceptions: the Beatles and the Rolling Stones. Songs that are only Gold (not Platinum) also need their Wikipedia article to have been read at least 1,000 times in the last 60 days, a rough sign that people still know them; one that falls short is checked again a month later. When a Last.fm key is set, songs with fewer than 100,000 Last.fm listeners are also left out. Covers come from the [Cover Art Archive](https://coverartarchive.org/), found through [MusicBrainz](https://musicbrainz.org/), which also gives the release year when Wikipedia doesn't. When a title is shared by different songs, the best-certified one is used.
+Only songs released in **1970 or later** are used, with two exceptions: the Beatles and the Rolling Stones. Songs from 2010 on that are only Gold (not Platinum) also need their Wikipedia article to have been read at least 1,000 times in the last 60 days, a rough sign that people still know them. Older songs are left alone, because Wikipedia views are worldwide and UK hits of the 1990s and 2000s often score low; one that falls short is checked again a month later. When a Last.fm key is set, songs with fewer than 100,000 Last.fm listeners are also left out. Covers come from the [Cover Art Archive](https://coverartarchive.org/), found through [MusicBrainz](https://musicbrainz.org/), which also gives the release year when Wikipedia doesn't. When a title is shared by different songs, the best-certified one is used.
 
 **The list is append-only.** Puzzles are dealt from it, so entries are never reordered or deleted. New songs are added at the end with an `added` puzzle number, which is two days ahead so no time zone is already playing that day. They can't appear before then, so past and current puzzles never change. To take a song out, give it `"retired": <puzzle number>`.
 
@@ -52,7 +52,7 @@ To run the update locally:
 
 ```sh
 npm run fetch-songs
-# options: -- --min-units 400000 --min-year 1970 --min-listeners 100000 --chart-weeks 3
+# options: -- --min-units 400000 --min-year 1970 --min-views 1000 --views-from 2010 --min-listeners 100000 --chart-weeks 3
 LASTFM_KEY=your_key npm run fetch-songs
 ```
 
