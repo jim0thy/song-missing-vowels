@@ -4,6 +4,7 @@ import { SONGS } from "../src/songs.js";
 import {
   removeVowels, isCorrect, isPlayable, preparePool, songsForDay, puzzle, formatTime, dayNumber, dateKey,
   artistKey, songUrl, coverUrl, listenLinks, shareSquare, LAUNCH, CATEGORIES, categoryPool, inCategory,
+  puzzleDateKey, msUntilNextPuzzle,
 } from "../src/core.js";
 
 const song = (title, alts = []) => ({ title, alts });
@@ -177,4 +178,13 @@ test("each game keeps one artist per day and never changes when songs are added 
       for (const s of day) for (const k of s.series) { assert.ok(!used.has(k), `${c.label} #${n}: two songs by ${k}`); used.add(k); }
     }
   }
+});
+
+test("the puzzle switches at 9pm local time", () => {
+  assert.equal(puzzleDateKey(new Date(2026, 11, 1, 20, 59, 59)), "2026-12-01");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 1, 21, 0, 0)), "2026-12-02");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 31, 22, 0)), "2027-01-01");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 2, 0, 30)), "2026-12-02");
+  assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 20, 0)), 3600_000);
+  assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 21, 0)), 24 * 3600_000);
 });
