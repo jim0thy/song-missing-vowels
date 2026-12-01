@@ -12,13 +12,13 @@ It's the sister game of [Missing Movie Vowels](https://github.com/jim0thy/movie-
   - Up to 2 slots go to **new releases** (this year or last) that haven't appeared yet, to keep it fresh.
   - The rest go to the songs that have gone **longest without appearing**, so every song comes round before any repeats.
   - Two songs by the **same artist**, featured artists included, never share a day.
-- **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
+- **New songs at 9pm** every evening, in the player's local time. (The puzzle dated tomorrow starts at 9pm tonight.) A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`mr brightside`, not `mrbrightside`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space. Titles with a bracketed part also accept the title without it (*Satisfaction* for *(I Can't Get No) Satisfaction*).
 - **The artist hint.** "Show the artist" reveals who sang it. The clock keeps running, and a song you then get right counts as 🟨 in the share grid.
 - **Very short titles are left out.** A title needs at least 3 consonants: *Hello* (`HLL`) and *Toxic* (`TXC`) are in, *Halo* (`HL`) is too short to guess. Titles that are only digits (*1999*) are left out too.
 - **Results.** Each song shows a green, yellow or white dot with the clue, the title (linking to the song's Last.fm page), the artist and year, its UK certification (for example "4× Platinum in the UK"), the time, links to search for it on Spotify, Apple Music and YouTube Music, and the single's cover on the right.
 - **Share like Wordle.** The results screen copies `MSSNG SNG VWLS #12 7/10` (or `MSSNG SNG VWLS Rock & Indie #12 7/10` for a genre or decade game), then `⏱ 01:42.3` on the next line, with two rows of five 🟩 (correct), 🟨 (correct with the artist hint) and ⬜ (skipped) squares.
-- **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock or hide a hint you've used, and a finished game shows its results until midnight.
+- **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock or hide a hint you've used, and a finished game shows its results until 9pm.
 
 ## Run locally
 

@@ -118,10 +118,19 @@ function shuffled(arr, seed) {
   return out;
 }
 
-/** Local calendar date as "YYYY-MM-DD" (the puzzle flips at the player's local midnight). */
+/** Local calendar date as "YYYY-MM-DD". */
 export function dateKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Each day's puzzle starts at 9pm the evening before, in the player's local time. */
+export const RESET_HOUR = 21;
+
+/** The date of the puzzle being played at a given moment: from 9pm onwards, it's tomorrow's. */
+export function puzzleDateKey(now = new Date()) {
+  if (now.getHours() < RESET_HOUR) return dateKey(now);
+  return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 }
 
 /**
@@ -228,9 +237,10 @@ export function formatTime(ms) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${tenths % 10}`;
 }
 
-/** Milliseconds until the next local midnight. */
-export function msUntilMidnight(now = new Date()) {
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+/** Milliseconds until the next puzzle starts (the next local 9pm). */
+export function msUntilNextPuzzle(now = new Date()) {
+  let next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), RESET_HOUR);
+  if (next <= now) next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, RESET_HOUR);
   return next - now;
 }
 
