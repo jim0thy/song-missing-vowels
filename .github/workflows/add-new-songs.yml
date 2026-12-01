@@ -44,13 +44,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet src/songs.js; then
-            git checkout -- .
-            echo "No new songs or certification changes this week."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet src/songs.js; then
+            # The game hasn't changed, but keep the lookup cache: it holds the weeks of
+            # chart history that fresh hits need, and saves repeating lookups next week.
+            git checkout -- . ':!data/cache.json'
+            if git diff --quiet data/cache.json; then
+              echo "No new songs or certification changes this week."
+            else
+              git add data/cache.json
+              git commit -m "Refresh the lookup cache"
+              git push
+              echo "No new songs or certification changes this week; saved the lookup cache."
+            fi
+            exit 0
+          fi
           git add -A
           git commit -m "Add new songs and update certifications"
           git push
