@@ -8,7 +8,7 @@
 //   * Last.fm (optional, needs LASTFM_KEY): listener counts, to drop songs few people
 //     still play, and the UK weekly chart, to add fresh hits before they're certified.
 //   * Wikipedia page views: how often a Gold song's article is read, to drop Gold songs
-//     few people remember (Platinum songs are always in). No key needed.
+//     few people remember (Platinum songs and songs from before 2010 are always in). No key needed.
 //   * MusicBrainz and the Cover Art Archive: the single's cover, and its release year when
 //     Wikipedia doesn't give one.
 //
@@ -28,6 +28,8 @@
 //   --min-views N       lowest Wikipedia page views over the last 60 days for a song that's
 //                       only Gold (default 1000; 0 turns the check off). A song below it is
 //                       checked again a month later, so one that catches on can still join.
+//   --views-from N      only songs released in year N or later get the views check (default
+//                       2010). Wikipedia views are worldwide, so older UK hits score low.
 //   --min-listeners N   lowest Last.fm listener count, when LASTFM_KEY is set (default 100000)
 //   --chart-weeks N     weeks in the Last.fm UK chart before a fresh hit is added (default 3)
 //   --limit N           only look up N new songs (for trying things out)
@@ -58,6 +60,7 @@ const MIN_YEAR = arg("min-year", 1970);
 const TIMELESS = new Set(["beatles", "rollingstones"]);
 const tooOld = (s, year = s.year) => year < MIN_YEAR && ![s.artist, ...(s.artists ?? [])].some((a) => TIMELESS.has(artistKey(a)));
 const MIN_VIEWS = arg("min-views", 1000);
+const VIEWS_FROM = arg("views-from", 2010);
 const VIEW_DAYS = 60;
 const VIEWS_RECHECK_DAYS = 28;
 const MIN_LISTENERS = arg("min-listeners", 100_000);
@@ -302,7 +305,8 @@ let candidates = [...byTitle.values()].filter((s) => !known.has(titleKey(s.title
 
 // Gold-only songs need enough readers of their Wikipedia article: a cheap, key-free sign
 // that people still know the song. Views are cached and checked again after a month.
-const goldOnly = (s) => s.cert && s.units < 600_000 && s.source;
+// Songs with no year yet are checked too.
+const goldOnly = (s) => s.cert && s.units < 600_000 && s.source && !(s.year < VIEWS_FROM);
 if (MIN_VIEWS > 0) {
   const today = dateKey();
   const age = (d) => (Date.parse(today) - Date.parse(d)) / 86_400_000;
