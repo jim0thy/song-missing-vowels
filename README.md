@@ -37,7 +37,7 @@ npm test
 - **Certified hits:** songs whose Wikipedia article records a UK (BPI) **Gold or Platinum** single certification, plus every song in Wikipedia's two *List of Platinum singles in the United Kingdom* pages. Since 2014 UK certifications count streams as well as sales, so a certification is a measure of how much a song has been bought and played across every service, old songs included.
 - **Fresh hits** (with a Last.fm key): songs that have been in Last.fm's UK weekly top 200 for 3 weeks or more, before they're certified.
 
-Only songs released in **1970 or later** are used, with two exceptions: the Beatles and the Rolling Stones. When a Last.fm key is set, songs with fewer than 100,000 Last.fm listeners are also left out. Covers come from the [Cover Art Archive](https://coverartarchive.org/), found through [MusicBrainz](https://musicbrainz.org/), which also gives the release year when Wikipedia doesn't. When a title is shared by different songs, the best-certified one is used.
+Only songs released in **1970 or later** are used, with two exceptions: the Beatles and the Rolling Stones. Songs that are only Gold (not Platinum) also need their Wikipedia article to have been read at least 1,000 times in the last 60 days, a rough sign that people still know them; one that falls short is checked again a month later. When a Last.fm key is set, songs with fewer than 100,000 Last.fm listeners are also left out. Covers come from the [Cover Art Archive](https://coverartarchive.org/), found through [MusicBrainz](https://musicbrainz.org/), which also gives the release year when Wikipedia doesn't. When a title is shared by different songs, the best-certified one is used.
 
 **The list is append-only.** Puzzles are dealt from it, so entries are never reordered or deleted. New songs are added at the end with an `added` puzzle number, which is two days ahead so no time zone is already playing that day. They can't appear before then, so past and current puzzles never change. To take a song out, give it `"retired": <puzzle number>`.
 
@@ -46,7 +46,7 @@ Only songs released in **1970 or later** are used, with two exceptions: the Beat
 - a repository secret called `LASTFM_KEY` (Settings → Secrets and variables → Actions → Secrets) holding a [Last.fm API key](https://www.last.fm/api/account/create), for listener counts and fresh hits. Without it, songs come from Wikipedia certifications only.
 - a repository variable called `FETCH_CONTACT` (same page, Variables) with a contact URL or email address. Wikipedia and MusicBrainz ask scripts to identify themselves this way.
 
-`data/cache.json` remembers what the script has already looked up (which Wikipedia articles it has read, MusicBrainz matches, Last.fm listener counts and recent UK charts), so each weekly run only fetches what has changed.
+`data/cache.json` remembers what the script has already looked up (which Wikipedia articles it has read, page views for Gold songs, MusicBrainz matches, Last.fm listener counts and recent UK charts), so each weekly run only fetches what has changed.
 
 To run the update locally:
 

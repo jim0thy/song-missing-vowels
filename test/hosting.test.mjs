@@ -43,4 +43,7 @@ test("the lookup cache holds only facts, with no page text or images", async () 
   for (const v of Object.values(cache.mb ?? {})) {
     for (const k of Object.keys(v ?? {})) assert.ok(["rg", "year", "noCover"].includes(k), `cache.mb: unexpected field "${k}"`);
   }
+  for (const v of Object.values(cache.views ?? {})) {
+    assert.deepEqual(Object.keys(v).sort(), ["at", "views"], "cache.views should hold only a date and a count");
+  }
 });

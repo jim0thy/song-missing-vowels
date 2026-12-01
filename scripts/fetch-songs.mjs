@@ -7,6 +7,8 @@
 //     measure of "songs most people in the UK would know".
 //   * Last.fm (optional, needs LASTFM_KEY): listener counts, to drop songs few people
 //     still play, and the UK weekly chart, to add fresh hits before they're certified.
+//   * Wikipedia page views: how often a Gold song's article is read, to drop Gold songs
+//     few people remember (Platinum songs are always in). No key needed.
 //   * MusicBrainz and the Cover Art Archive: the single's cover, and its release year when
 //     Wikipedia doesn't give one.
 //
@@ -23,6 +25,9 @@
 //   --min-units N       lowest UK certification, in units (default 400000 = Gold)
 //   --min-year N        earliest release year (default 1970; the Beatles and the Rolling Stones
 //                       are the only exceptions)
+//   --min-views N       lowest Wikipedia page views over the last 60 days for a song that's
+//                       only Gold (default 1000; 0 turns the check off). A song below it is
+//                       checked again a month later, so one that catches on can still join.
 //   --min-listeners N   lowest Last.fm listener count, when LASTFM_KEY is set (default 100000)
 //   --chart-weeks N     weeks in the Last.fm UK chart before a fresh hit is added (default 3)
 //   --limit N           only look up N new songs (for trying things out)
@@ -52,6 +57,9 @@ const MIN_YEAR = arg("min-year", 1970);
 // The only artists whose songs from before MIN_YEAR are in.
 const TIMELESS = new Set(["beatles", "rollingstones"]);
 const tooOld = (s, year = s.year) => year < MIN_YEAR && ![s.artist, ...(s.artists ?? [])].some((a) => TIMELESS.has(artistKey(a)));
+const MIN_VIEWS = arg("min-views", 1000);
+const VIEW_DAYS = 60;
+const VIEWS_RECHECK_DAYS = 28;
 const MIN_LISTENERS = arg("min-listeners", 100_000);
 const CHART_WEEKS = arg("chart-weeks", 3);
 const LIMIT = arg("limit", Infinity);
@@ -130,9 +138,10 @@ const PARSER_VERSION = 3;
 if (cache.parser !== PARSER_VERSION) { cache.wiki = {}; cache.parser = PARSER_VERSION; }
 cache.wiki ??= {};
 cache.mb ??= {};
+cache.views ??= {};
 cache.lastfm ??= {};
 cache.chart ??= {};
-const saveCache = () => writeFile(CACHE_FILE, JSON.stringify(cache, null, 0).replace(/^\{/, "{\n").replace(/,"(wiki|mb|lastfm|chart)":/g, ',\n"$1":') + "\n");
+const saveCache = () => writeFile(CACHE_FILE, JSON.stringify(cache, null, 0).replace(/^\{/, "{\n").replace(/,"(wiki|mb|views|lastfm|chart)":/g, ',\n"$1":') + "\n");
 
 // ---------- 1. Wikipedia song articles with a UK certification ----------
 
@@ -289,7 +298,42 @@ async function musicbrainz(s) {
 }
 
 const known = new Set(current.map((s) => titleKey(s.title)));
-const candidates = [...byTitle.values()].filter((s) => !known.has(titleKey(s.title))).slice(0, LIMIT);
+let candidates = [...byTitle.values()].filter((s) => !known.has(titleKey(s.title)));
+
+// Gold-only songs need enough readers of their Wikipedia article: a cheap, key-free sign
+// that people still know the song. Views are cached and checked again after a month.
+const goldOnly = (s) => s.cert && s.units < 600_000 && s.source;
+if (MIN_VIEWS > 0) {
+  const today = dateKey();
+  const age = (d) => (Date.parse(today) - Date.parse(d)) / 86_400_000;
+  const stale = [...new Set(candidates.filter(goldOnly).map((s) => s.source))]
+    .filter((t) => !cache.views[t] || age(cache.views[t].at) >= VIEWS_RECHECK_DAYS);
+  for (let i = 0; i < stale.length; i += 50) {
+    const batch = stale.slice(i, i + 50);
+    let params = { action: "query", prop: "pageviews", pvipdays: VIEW_DAYS, titles: batch.join("|"), redirects: 1 };
+    const views = new Map();
+    for (;;) {
+      const d = await wikiApi(params);
+      // A title that's now a redirect is reported under the page it points to.
+      const from = new Map([...(d.query.normalized ?? []), ...(d.query.redirects ?? [])].map((r) => [r.to, r.from]));
+      for (const page of d.query.pages ?? []) {
+        if (!page.pageviews) continue;
+        const n = Object.values(page.pageviews).reduce((a, v) => a + (v ?? 0), 0);
+        let title = page.title;
+        while (!batch.includes(title) && from.has(title)) title = from.get(title);
+        views.set(title, n);
+      }
+      if (!d.continue) break;
+      params = { ...params, ...d.continue };
+    }
+    for (const t of batch) cache.views[t] = { at: today, views: views.get(t) ?? 0 };
+  }
+  if (stale.length) await saveCache();
+  const before = candidates.length;
+  candidates = candidates.filter((s) => !goldOnly(s) || (cache.views[s.source]?.views ?? 0) >= MIN_VIEWS);
+  console.log(`Wikipedia views: ${before - candidates.length} Gold song(s) with under ${MIN_VIEWS.toLocaleString("en-GB")} views in ${VIEW_DAYS} days left out for now.`);
+}
+candidates = candidates.slice(0, LIMIT);
 
 /** Run fn over items, a few at a time, keeping the results in order. */
 async function mapLimit(items, limit, fn) {
