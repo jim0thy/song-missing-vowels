@@ -10,14 +10,14 @@ if (!document.documentElement.dataset.v) {
 const v = new URL(import.meta.url).search;
 const { SONGS } = await import(`./songs.js${v}`);
 const {
-  SONGS_PER_DAY, CATEGORIES, category, preparePool, songsForDay, dateKey, dayNumber, isPreview,
-  isCorrect, formatTime, msUntilMidnight, songUrl, coverUrl, listenLinks, shareSquare,
+  SONGS_PER_DAY, CATEGORIES, category, preparePool, songsForDay, puzzleDateKey, dayNumber, isPreview,
+  isCorrect, formatTime, msUntilNextPuzzle, songUrl, coverUrl, listenLinks, shareSquare,
 } = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_PREFIX = "mssng-vwls-songs:";
 
-const today = dateKey();
+const today = puzzleDateKey();
 // Before launch the game plays a preview set, labelled "Preview" instead of a number.
 const puzzleName = isPreview(today) ? "Preview" : `#${dayNumber(today)}`;
 const pool = preparePool(SONGS);
@@ -358,11 +358,11 @@ $("share-btn").addEventListener("click", async () => {
   }
 });
 
-// ---- midnight reset ----
+// ---- 9pm reset ----
 let countdown = null;
 function startCountdown() {
   const update = () => {
-    const ms = msUntilMidnight();
+    const ms = msUntilNextPuzzle();
     const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
     $("countdown").textContent = h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
   };
@@ -370,10 +370,10 @@ function startCountdown() {
   clearInterval(countdown);
   countdown = setInterval(update, 1000);
 }
-// If the page stays open past midnight on the choosing or results screen, load the new
+// If the page stays open past 9pm on the choosing or results screen, load the new
 // puzzles. (A game in progress is allowed to finish.)
 setInterval(() => {
-  if (dateKey() !== today && (!state || state.results.length === 0 || state.results.length >= SONGS_PER_DAY) && !state?.songStart) {
+  if (puzzleDateKey() !== today && (!state || state.results.length === 0 || state.results.length >= SONGS_PER_DAY) && !state?.songStart) {
     location.reload();
   }
 }, 15000);
