@@ -248,21 +248,37 @@ body[data-screen="intro"] .top { display: none; }
 .pips li.skipped, .squares .skipped { background: var(--skip); box-shadow: none; }
 .pips li.current { box-shadow: inset 0 0 0 2px var(--glow); }
 
-/* The artist hint: a quiet link-like button, then the artist's name in its place. */
-.hint-row { min-height: 1.6em; margin: 10px 2px 0; display: flex; align-items: center; }
+/* The artist hint: a yellow pill (the colour it leaves on your score), then the artist's name in its place. */
+.hint-row { min-height: 42px; margin: 14px 2px 0; display: flex; align-items: center; }
 .hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   border: 0;
-  background: none;
-  padding: 2px 0;
+  border-radius: 999px;
+  padding: 9px 16px 9px 13px;
+  background: rgb(242 201 76 / 0.12);
+  box-shadow: inset 0 0 0 1.5px rgb(242 201 76 / 0.6);
   color: var(--hint);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.2;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-underline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.06s;
 }
-.hint-btn:hover { text-decoration-style: solid; }
+/* A little yellow square, like the one the hint leaves in the share grid. */
+.hint-btn::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--hint);
+  flex: none;
+}
+.hint-btn:hover { background: rgb(242 201 76 / 0.2); box-shadow: inset 0 0 0 1.5px var(--hint); }
+.hint-btn:active { transform: translateY(1px); }
+.hint-btn:disabled { opacity: 0.5; cursor: default; }
 .artist-hint { margin: 0; font-size: 1rem; font-weight: 650; color: var(--text); }
 .artist-hint::before { content: "Artist: "; color: var(--hint); font-weight: 600; }
 
