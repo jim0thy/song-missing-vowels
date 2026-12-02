@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { SONGS } from "../src/songs.js";
 import {
   removeVowels, isCorrect, isPlayable, preparePool, songsForDay, puzzle, formatTime, dayNumber, dateKey,
-  artistKey, songUrl, coverUrl, listenLinks, shareSquare, LAUNCH, CATEGORIES, categoryPool, inCategory,
+  artistKey, songUrl, coverUrl, listenLinks, shareSquare, LAUNCH, CATEGORIES, categoryPool, inCategory, isPreview, PREVIEW_HOLDBACK,
   puzzleDateKey, msUntilNextPuzzle,
 } from "../src/core.js";
 
@@ -180,6 +180,36 @@ test("each game keeps one artist per day and never changes when songs are added 
   }
 });
 
+test("before launch each game plays a preview that keeps launch day and the weeks after it unseen", () => {
+  const pool = preparePool(SONGS);
+  const [y, m, d] = LAUNCH.split("-").map(Number);
+  const before = (n) => dateKey(new Date(y, m - 1, d - n));
+  assert.equal(isPreview(before(1)), true);
+  assert.equal(isPreview(LAUNCH), false);
+  for (const c of CATEGORIES) {
+    const held = new Set();
+    for (let n = 1; n <= PREVIEW_HOLDBACK; n++) for (const s of puzzle(pool, n, c.id)) held.add(s.title);
+    const sets = [];
+    for (let n = 1; n <= 7; n++) {
+      const day = songsForDay(pool, before(n), c.id);
+      assert.equal(day.length, 10, `${c.label} preview ${n} days before`);
+      assert.equal(new Set(day.map((s) => s.title)).size, 10);
+      const artists = day.flatMap((s) => s.series);
+      assert.equal(new Set(artists).size, artists.length, `${c.label}: an artist twice in a preview`);
+      for (const s of day) {
+        assert.ok(!held.has(s.title), `${c.label}: ${s.title} is in an early puzzle`);
+        assert.ok(inCategory(s, c.id));
+      }
+      // Same for everyone, and a different set each day.
+      assert.deepEqual(day.map((s) => s.title), songsForDay(preparePool(SONGS), before(n), c.id).map((s) => s.title));
+      sets.push(day.map((s) => s.title).join("|"));
+    }
+    assert.equal(new Set(sets).size, sets.length);
+  }
+  // Launch day is still puzzle #1.
+  assert.deepEqual(songsForDay(pool, LAUNCH).map((s) => s.title), puzzle(pool, 1).map((s) => s.title));
+});
+
 test("the puzzle switches at 9pm local time", () => {
   assert.equal(puzzleDateKey(new Date(2026, 11, 1, 20, 59, 59)), "2026-12-01");
   assert.equal(puzzleDateKey(new Date(2026, 11, 1, 21, 0, 0)), "2026-12-02");
@@ -187,4 +217,10 @@ test("the puzzle switches at 9pm local time", () => {
   assert.equal(puzzleDateKey(new Date(2026, 11, 2, 0, 30)), "2026-12-02");
   assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 20, 0)), 3600_000);
   assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 21, 0)), 24 * 3600_000);
+});
+
+test("the preview hands over to puzzle #1 at 9pm the evening before launch", () => {
+  const [y, m, d] = LAUNCH.split("-").map(Number);
+  assert.equal(isPreview(puzzleDateKey(new Date(y, m - 1, d - 1, 20, 59, 59))), true);
+  assert.equal(dayNumber(puzzleDateKey(new Date(y, m - 1, d - 1, 21, 0, 0))), 1);
 });

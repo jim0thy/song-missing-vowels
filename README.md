@@ -7,7 +7,7 @@ It's the sister game of [Missing Movie Vowels](https://github.com/jim0thy/movie-
 ## How it works
 
 - **Static site.** Plain HTML, CSS and ES modules, with no build step and no server.
-- **Same puzzle for everyone, like Wordle.** The songs depend only on the date, with no randomness per visitor, so everyone playing on the same day gets the same 10 songs in the same order. Puzzle #1 is the launch day, set as `LAUNCH` in `src/core.js`.
+- **Same puzzle for everyone, like Wordle.** The songs depend only on the date, with no randomness per visitor, so everyone playing on the same day gets the same 10 songs in the same order. Puzzle #1 is the launch day, set as `LAUNCH` in `src/core.js`. Before launch the game plays a **preview** set instead, a different one each day, labelled "Preview" rather than a number. Previews only use songs that aren't in the first 14 puzzles, so playing early doesn't spoil launch day.
 - **How each day's songs are picked.** Every puzzle is worked out in turn from puzzle #1:
   - Up to 2 slots go to **new releases** (this year or last) that haven't appeared yet, to keep it fresh.
   - The rest go to the songs that have gone **longest without appearing**, so every song comes round before any repeats.

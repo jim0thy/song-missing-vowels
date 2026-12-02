@@ -10,7 +10,7 @@ if (!document.documentElement.dataset.v) {
 const v = new URL(import.meta.url).search;
 const { SONGS } = await import(`./songs.js${v}`);
 const {
-  SONGS_PER_DAY, CATEGORIES, category, preparePool, songsForDay, puzzleDateKey, dayNumber,
+  SONGS_PER_DAY, CATEGORIES, category, preparePool, songsForDay, puzzleDateKey, dayNumber, isPreview,
   isCorrect, formatTime, msUntilNextPuzzle, songUrl, coverUrl, listenLinks, shareSquare,
 } = await import(`./core.js${v}`);
 
@@ -18,7 +18,8 @@ const $ = (id) => document.getElementById(id);
 const STORAGE_PREFIX = "mssng-vwls-songs:";
 
 const today = puzzleDateKey();
-const puzzleNo = Math.max(1, dayNumber(today));
+// Before launch the game plays a preview set, labelled "Preview" instead of a number.
+const puzzleName = isPreview(today) ? "Preview" : `#${dayNumber(today)}`;
 const pool = preparePool(SONGS);
 
 // ---- persistence (progress survives a refresh, and the timer keeps running) ----
@@ -63,7 +64,7 @@ function show(name) {
   scrollTo(0, 0);
 }
 
-$("puzzle-label").textContent = `#${puzzleNo}`;
+$("puzzle-label").textContent = puzzleName;
 
 /**
  * Show a clue on the display as large as it will comfortably fit. Long clues are split
@@ -340,7 +341,7 @@ function shareText() {
   const squares = state.results.map(shareSquare);
   const grid = `${squares.slice(0, 5).join("")}\n${squares.slice(5).join("")}`;
   const name = game.id === "all" ? "" : ` ${game.label}`;
-  return `MSSNG SNG VWLS${name} #${puzzleNo} ${score}/10\n⏱ ${formatTime(completedMs())}\n${grid}\n${location.origin}${location.pathname}?g=${game.id}`;
+  return `MSSNG SNG VWLS${name} ${puzzleName} ${score}/10\n⏱ ${formatTime(completedMs())}\n${grid}\n${location.origin}${location.pathname}?g=${game.id}`;
 }
 
 $("share-btn").addEventListener("click", async () => {

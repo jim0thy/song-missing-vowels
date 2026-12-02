@@ -201,9 +201,36 @@ export function puzzle(pool, n, id = "all") {
   return s.days[n];
 }
 
-/** A game's 10 songs for a "YYYY-MM-DD" date. */
+/** Songs in a game's first this-many puzzles are kept out of the pre-launch previews. */
+export const PREVIEW_HOLDBACK = 14;
+
+/**
+ * A preview puzzle for a day before launch. It's dealt from the songs that won't come up
+ * in the game's first PREVIEW_HOLDBACK puzzles, so playing early doesn't spoil launch day
+ * or the weeks after it. Each day before launch gets its own set.
+ */
+export function previewPuzzle(pool, key, id = "all") {
+  const songs = categoryPool(pool, id);
+  const held = new Set();
+  for (let n = 1; n <= PREVIEW_HOLDBACK; n++) for (const s of puzzle(pool, n, id)) held.add(s);
+  const seed = (0x9e1e ^ Math.imul(dayNumber(key) - 1, 0x85ebca6b) ^ saltOf(id)) >>> 0;
+  const picked = [];
+  const series = new Set();
+  for (const s of shuffled(songs.filter((s) => !held.has(s) && s.added <= 1 && s.retired > 1), seed)) {
+    if (picked.length >= SONGS_PER_DAY) break;
+    if (s.series.some((k) => series.has(k))) continue;
+    picked.push(s);
+    s.series.forEach((k) => series.add(k));
+  }
+  return picked;
+}
+
+/** Is a "YYYY-MM-DD" date before launch (when the game shows a preview puzzle)? */
+export const isPreview = (key) => dayNumber(key) < 1;
+
+/** A game's 10 songs for a "YYYY-MM-DD" date: a preview before launch, then puzzle #1, #2… */
 export function songsForDay(pool, key, id = "all") {
-  return puzzle(pool, Math.max(1, dayNumber(key)), id);
+  return isPreview(key) ? previewPuzzle(pool, key, id) : puzzle(pool, dayNumber(key), id);
 }
 
 /** Last.fm writes spaces as "+" and escapes the rest. */
