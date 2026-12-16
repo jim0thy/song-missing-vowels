@@ -19,7 +19,9 @@ export function removeVowels(title) {
  * so "Ob-La-Di" matches "obladi" and "ob la di"; we return every allowed form.
  */
 export function answerForms(s) {
-  const base = stripAccents(s).toLowerCase().replace(/\s*[&+]\s*/g, " and ");
+  // Phone keyboards insert "smart" characters: curly quotes (dropped below with the other
+  // punctuation), en/em dashes for "--", ellipses and non-breaking spaces. Dashes act as hyphens.
+  const base = stripAccents(s).toLowerCase().replace(/\s/g, " ").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\s*[&+]\s*/g, " and ");
   const tidy = (t) => t.replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
   return [...new Set([tidy(base.replace(/[-\/]/g, "")), tidy(base.replace(/[-\/]/g, " "))])];
 }

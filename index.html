@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB" data-v="6d88f8186d">
+<html lang="en-GB" data-v="f3bfb30f09">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Schibsted+Grotesk:wght@400..700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=6d88f8186d" />
+  <link rel="stylesheet" href="style.css?v=f3bfb30f09" />
 </head>
 <body>
   <div class="app">
@@ -56,10 +56,10 @@
           <p id="artist-hint" class="artist-hint" aria-live="polite" hidden></p>
         </div>
 
-        <form id="guess-form" class="guess" autocomplete="off">
+        <form id="guess-form" class="guess">
           <label class="visually-hidden" for="guess-input">Song title</label>
           <input id="guess-input" type="text" placeholder="Type the song title"
-                 autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+                 autocapitalize="words" autocorrect="on" spellcheck="true" enterkeyhint="go" />
           <div class="guess-actions">
             <button type="submit" class="btn primary">Guess</button>
             <button type="button" id="skip-btn" class="btn quiet">Skip</button>
@@ -100,6 +100,6 @@
     </main>
   </div>
 
-  <script type="module" src="src/main.js?v=6d88f8186d"></script>
+  <script type="module" src="src/main.js?v=f3bfb30f09"></script>
 </body>
 </html>
