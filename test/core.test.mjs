@@ -22,6 +22,12 @@ test("answers: spaces count, punctuation, case and accents don't", () => {
   assert.ok(isCorrect("dont stop me now", song("Don't Stop Me Now")));
   assert.ok(isCorrect("mr brightside", song("Mr. Brightside")));
   assert.ok(isCorrect("ob la di ob la da", song("Ob-La-Di, Ob-La-Da")));
+  // What phone keyboards insert with autocorrect on
+  assert.ok(isCorrect("Don\u2019t Stop Me Now", song("Don't Stop Me Now")));
+  assert.ok(isCorrect("Bohemian Rhapsody. ", song("Bohemian Rhapsody")));
+  assert.ok(isCorrect("Bohemian\u00a0Rhapsody", song("Bohemian Rhapsody")));
+  assert.ok(isCorrect("Ob\u2013La\u2013Di, Ob\u2014La\u2014Da", song("Ob-La-Di, Ob-La-Da")));
+  assert.ok(isCorrect("ob la di ob la da", song("Ob\u2013La\u2013Di, Ob-La-Da")));
   assert.ok(isCorrect("obladi oblada", song("Ob-La-Di, Ob-La-Da")));
   assert.ok(isCorrect("satisfaction", song("(I Can't Get No) Satisfaction", ["Satisfaction"])));
   assert.ok(isCorrect("deja vu", song("Déjà Vu")));
