@@ -147,6 +147,7 @@ test("the release version matches the site's files (run `npm run stamp` if this 
   const cur = await currentVersion();
   assert.equal(cur.html, expected, "index.html is out of date: run `npm run stamp`");
   assert.equal(cur.js, expected, "src/version.js is out of date: run `npm run stamp`");
+  assert.equal(cur.css, expected, "style.css is out of date: run `npm run stamp`");
 });
 
 test("every game has enough songs, and its own songs each day", () => {

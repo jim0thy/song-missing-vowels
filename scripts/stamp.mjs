@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 
 const root = new URL("../", import.meta.url);
 const FILES = ["index.html", "style.css", "src/main.js", "src/app.js", "src/core.js", "src/songs.js"];
-const unstamp = (s) => s.replace(/\?v=[\w-]+/g, "?v=").replace(/data-v="[\w-]*"/, 'data-v=""');
+const unstamp = (s) => s.replace(/\?v=[\w-]+/g, "?v=").replace(/data-v="[\w-]*"/, 'data-v=""').replace(/--release: "[\w-]*"/, '--release: ""');
 
 export async function computeVersion() {
   const h = createHash("sha256");
@@ -21,14 +21,15 @@ export async function computeVersion() {
 export async function currentVersion() {
   const html = await readFile(new URL("index.html", root), "utf8");
   const js = await readFile(new URL("src/version.js", root), "utf8").catch(() => "");
-  return { html: html.match(/data-v="([\w-]*)"/)?.[1], js: js.match(/VERSION = "([\w-]*)"/)?.[1] };
+  const css = await readFile(new URL("style.css", root), "utf8");
+  return { html: html.match(/data-v="([\w-]*)"/)?.[1], js: js.match(/VERSION = "([\w-]*)"/)?.[1], css: css.match(/--release: "([\w-]*)"/)?.[1] };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const version = await computeVersion();
   const cur = await currentVersion();
   if (process.argv.includes("--check")) {
-    const ok = cur.html === version && cur.js === version;
+    const ok = cur.html === version && cur.js === version && cur.css === version;
     console.log(ok ? `Version ${version} is up to date.` : `Out of date: run \`npm run stamp\` (expected ${version}).`);
     process.exit(ok ? 0 : 1);
   }
@@ -37,6 +38,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     .replace(/\?v=[\w-]+/g, `?v=${version}`)
     .replace(/data-v="[\w-]*"/, `data-v="${version}"`);
   await writeFile(htmlUrl, html);
+  const cssUrl = new URL("style.css", root);
+  await writeFile(cssUrl, (await readFile(cssUrl, "utf8")).replace(/--release: "[\w-]*"/, `--release: "${version}"`));
   await writeFile(new URL("src/version.js", root), `// Written by scripts/stamp.mjs. Do not edit.\nexport const VERSION = "${version}";\n`);
   console.log(`Stamped version ${version}`);
 }
