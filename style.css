@@ -441,4 +441,4 @@ body[data-screen="intro"] .top { display: none; }
 }
 
 /* Written by scripts/stamp.mjs: main.js checks it to spot a stale cached copy of this file. */
-:root { --release: "cf7dadd188"; }
+:root { --release: "c4fd508b41"; }
