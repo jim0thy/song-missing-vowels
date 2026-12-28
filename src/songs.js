@@ -4442,7 +4442,7 @@ export const SONGS = [
   {"title":"My Shot","artist":"Lin-Manuel Miranda, Anthony Ramos, Daveed Diggs, Okieriete Onaodowan, Leslie Odom Jr., and the cast of Hamilton","artists":["Lin-Manuel Miranda","Anthony Ramos","Daveed Diggs","Okieriete Onaodowan","Leslie Odom Jr.","Hamilton"],"year":2015,"genres":["hiphop"],"cert":"Platinum","added":17},
   {"title":"Practice","artist":"Drake","year":2011,"cert":"Platinum","added":17},
   {"title":"Break from Toronto","artist":"PartyNextDoor","year":2013,"cert":"Platinum","added":17},
-  {"title":"I Saw Mommy Kissing Santa Claus","artist":"Jackson 5","year":2004,"cert":"Gold","added":17},
+  {"title":"I Saw Mommy Kissing Santa Claus","artist":"Jackson 5","year":2004,"alts":["I Saw Mummy Kissing Santa Claus"],"cert":"Gold","added":17},
   {"title":"Affirmation","artist":"Savage Garden","year":2000,"cert":"Gold","rg":"87299ccd-d2e9-31b2-aa34-d6324c0307ec","added":17},
   {"title":"Rapture","artist":"Nadia Ali","year":2010,"genres":["pop"],"cert":"Gold","rg":"c42c29a3-e604-4259-86ab-d5caeab05e9d","added":17},
   {"title":"The Sun Always Shines on T.V.","artist":"a-ha","year":1985,"genres":["pop","rock"],"cert":"Gold","rg":"91cb1b32-27e8-33a4-8cb0-71fd59845280","added":24},
