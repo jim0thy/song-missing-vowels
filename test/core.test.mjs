@@ -231,3 +231,15 @@ test("the preview hands over to puzzle #1 at 9pm the evening before launch", () 
   assert.equal(isPreview(puzzleDateKey(new Date(y, m - 1, d - 1, 20, 59, 59))), true);
   assert.equal(dayNumber(puzzleDateKey(new Date(y, m - 1, d - 1, 21, 0, 0))), 1);
 });
+
+test("answers: British and American spellings both count", () => {
+  for (const [typed, title] of [
+    ["true colours", "True Colors"], ["colours of the wind", "Colors of the Wind"], ["rumor has it", "Rumour Has It"],
+    ["drivers licence", "Drivers License"], ["my favorite game", "My Favourite Game"], ["apologise", "Apologize"],
+    ["bejewelled", "Bejeweled"], ["stacys mum", "Stacy's Mom"], ["savior", "Saviour"], ["crystallised", "Crystalised"],
+  ]) assert.ok(isCorrect(typed, song(title)), `${typed} for ${title}`);
+  assert.ok(!isCorrect("true colors", song("True Blue")));
+  assert.ok(!isCorrect("our", song("Or"))); // only in the words that really differ
+  const mummy = SONGS.find((s) => s.title === "I Saw Mommy Kissing Santa Claus");
+  assert.ok(isCorrect("i saw mummy kissing santa claus", mummy));
+});
